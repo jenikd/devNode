@@ -63,33 +63,33 @@ func (dn *DevNode) Close() {
 	dn.node.Close()
 }
 
-// GetDeveloperKey returns the developer private key.
-func (dn *DevNode) GetDeveloperKey() *ecdsa.PrivateKey {
+// DeveloperKey returns the developer private key.
+func (dn *DevNode) DeveloperKey() *ecdsa.PrivateKey {
 	return utils.DeveloperKey
 }
 
-// GetDeveloperAddress returns the developer account address.
-func (dn *DevNode) GetDeveloperAddress() common.Address {
+// DeveloperAddress returns the developer account address.
+func (dn *DevNode) DeveloperAddress() common.Address {
 	return utils.DeveloperAddr
 }
 
-// GetChainID returns the chain ID of the dev node.
-func (dn *DevNode) GetChainID() *big.Int {
+// ChainID returns the chain ID of the dev node.
+func (dn *DevNode) ChainID() *big.Int {
 	return dn.chainId
 }
 
-// GetHTTPPort returns the HTTP port of the dev node.
-func (dn *DevNode) GetHTTPPort() int {
+// HTTPPort returns the HTTP port of the dev node.
+func (dn *DevNode) HTTPPort() int {
 	return dn.httpPort
 }
 
-// GetWSPort returns the WS port of the dev node.
-func (dn *DevNode) GetWSPort() int {
+// WSPort returns the WS port of the dev node.
+func (dn *DevNode) WSPort() int {
 	return dn.wsPort
 }
 
-// GetRPCClient returns the RPC client of the dev node.
-func (dn *DevNode) GetRPCClient() *rpc.Client {
+// RPCClient returns the RPC client of the dev node.
+func (dn *DevNode) RPCClient() *rpc.Client {
 	return dn.rpcClient
 }
 
@@ -214,8 +214,8 @@ func (dn *DevNode) Start(t *testing.T, ctx *cli.Context, options ...Option) {
 func (dn *DevNode) GetDevAuth() (*bind.TransactOpts, error) {
 
 	auth, err := bind.NewKeyedTransactorWithChainID(
-		dn.GetDeveloperKey(),
-		dn.GetChainID(),
+		dn.DeveloperKey(),
+		dn.ChainID(),
 	)
 	if err != nil {
 		return nil, fmt.Errorf("failed to create auth transactor: %v", err)
@@ -328,7 +328,7 @@ func WithAccount(ctx context.Context, accountAddr common.Address, amount *big.In
 	return func(node *DevNode) error {
 		client := ethclient.NewClient(node.rpcClient)
 
-		nonce, err := client.PendingNonceAt(ctx, node.GetDeveloperAddress())
+		nonce, err := client.PendingNonceAt(ctx, node.DeveloperAddress())
 		if err != nil {
 			return fmt.Errorf("failed to get nonce: %w", err)
 		}
@@ -341,15 +341,15 @@ func WithAccount(ctx context.Context, accountAddr common.Address, amount *big.In
 		tx, err := types.SignTx(
 			types.NewTx(
 				&types.AccessListTx{
-					ChainID:  node.GetChainID(),
+					ChainID:  node.ChainID(),
 					Gas:      21000,
 					GasPrice: price,
 					To:       &accountAddr,
 					Value:    amount,
 					Nonce:    nonce,
 				}),
-			types.NewLondonSigner(node.GetChainID()),
-			node.GetDeveloperKey(),
+			types.NewLondonSigner(node.ChainID()),
+			node.DeveloperKey(),
 		)
 		if err != nil {
 			return fmt.Errorf("failed to sign transaction: %w", err)
